@@ -1,0 +1,42 @@
+site,period,activity,amount,unit,evidence,notes
+Makati Office,2026-01,electricity_ph_luzon_visayas,19840,kWh,MERALCO-2026-01.pdf,
+Makati Office,2026-02,electricity_ph_luzon_visayas,18920,kWh,MERALCO-2026-02.pdf,
+Makati Office,2026-03,electricity_ph_luzon_visayas,18.9,MWh,MERALCO-2026-03.pdf,Bill shows MWh
+Makati Office,2026-04,electricity_ph_luzon_visayas,21480,kWh,MERALCO-2026-04.pdf,Hot month
+Makati Office,2026-05,electricity_ph_luzon_visayas,22310,kWh,MERALCO-2026-05.pdf,
+Makati Office,2026-06,electricity_ph_luzon_visayas,20760,kWh,,
+Cebu Warehouse,2026-01,electricity_ph_luzon_visayas,9120,kWh,VECO-2026-01.pdf,
+Cebu Warehouse,2026-02,electricity_ph_luzon_visayas,8870,kWh,VECO-2026-02.pdf,
+Cebu Warehouse,2026-03,electricity_ph_luzon_visayas,9340,kWh,VECO-2026-03.pdf,
+Cebu Warehouse,2026-05,electricity_ph_luzon_visayas,9610,kWh,VECO-2026-05.pdf,
+Cebu Warehouse,2026-06,electricity_ph_luzon_visayas,9480,kWh,VECO-2026-06.pdf,
+Davao Branch,2026-01,electricity_ph_mindanao,4210,kWh,DLPC-2026-01.pdf,
+Davao Branch,2026-02,electricity_ph_mindanao,4080,kWh,DLPC-2026-02.pdf,
+Davao Branch,2026-03,electricity_ph_mindanao,4350,kWh,DLPC-2026-03.pdf,
+Davao Branch,2026-04,electricity_ph_mindanao,4490,kWh,DLPC-2026-04.pdf,
+Davao Branch,2026-05,electricity_ph_mindanao,41800,kWh,DLPC-2026-05.pdf,
+Davao Branch,2026-06,electricity_ph_mindanao,4520,litres,DLPC-2026-06.pdf,
+Cebu Warehouse,2026-01,diesel,180,litres,FUEL-CEB-0112.pdf,Generator test run
+Cebu Warehouse,2026-02,diesel,-120,litres,FUEL-CEB-0209.pdf,
+Cebu Warehouse,2026-04,diesel,640,litres,FUEL-CEB-0418.pdf,Power outage
+Cebu Warehouse,2026-05,Diesel gen,150,litres,FUEL-CEB-0521.pdf,
+Makati Office,2026-01,water_supply,128,m3,MAYNILAD-2026-01.pdf,
+Makati Office,2026-02,water_supply,121,m3,MAYNILAD-2026-02.pdf,
+Makati Office,2026-02,water_supply,121,m3,MAYNILAD-2026-02.pdf,
+Makati Office,2026-03,water_supply,134,m3,MAYNILAD-2026-03.pdf,
+Makati Office,2026-04,water_supply,139,m3,MAYNILAD-2026-04.pdf,
+Makati Office,2026-05,water_supply,,m3,MAYNILAD-2026-05.pdf,Bill not received yet
+Makati Office,2026-06,water_supply,131,m3,MAYNILAD-2026-06.pdf,
+Cebu Warehouse,2026-03,water_supply,0,m3,MCWD-2026-03.pdf,
+Makati Office,2026-01,waste_general_landfill,0.82,tonnes,HAULER-JAN.pdf,
+Makati Office,2026-02,waste_general_landfill,790,kg,HAULER-FEB.pdf,
+Makati Office,2026-03,waste_general_landfill,0.85,tonnes,HAULER-MAR.pdf,
+Makati Office,2026-01,waste_general_recycled,0.31,tonnes,HAULER-JAN.pdf,
+Makati Office,2026-02,waste_general_recycled,0.28,tonnes,HAULER-FEB.pdf,
+Makati Office,2026-03,waste_general_recycled,0.34,tonnes,,
+Makati Office,2026-04,refrigerant_r410a,2.5,kg,HVAC-SERVICE-0412.pdf,AC top-up after leak
+Makati Office,2026-02,flight_domestic,2280,passenger.km,TRAVEL-0207.pdf,MNL-CEB return x2 people
+Makati Office,2026-04,flight_international,4780,passenger.km,TRAVEL-0415.pdf,MNL-SIN return
+Makati Office,2026-04,hotel_philippines,3,room-nights,HOTEL-0416.pdf,
+Makati Office,2026-13,taxi,85,km,GRAB-1301.pdf,
+Davao Branch,2026-03,car_average,640,km,MILEAGE-DVO-03.pdf,

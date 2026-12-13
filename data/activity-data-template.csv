@@ -1,0 +1,3 @@
+site,period,activity,amount,unit,evidence,notes
+Main Office,2026-01,electricity_ph_luzon_visayas,12500,kWh,BILL-2026-01.pdf,
+Main Office,2026-01,diesel,200,litres,FUEL-RECEIPT-001.pdf,Generator
