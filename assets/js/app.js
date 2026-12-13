@@ -35,6 +35,19 @@
   function nowIso() { return new Date().toISOString(); }
   function fmtTime(iso) { var d = new Date(iso); return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) + ", " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); }
   function normUnitKey(u) { return String(u || "").toLowerCase().replace(/[\s._\-()]/g, "").replace("³", "3"); }
+  // Reads an amount. Commas (or spaces) are only accepted as thousands separators in groups of three: 12,400 or 1,250,000.
+  function readAmount(v) {
+    var t = String(v == null ? "" : v).trim();
+    if (!t) return { ok: false };
+    var sign = /^[-+]/.test(t) ? t[0] : ""; var body = sign ? t.slice(1).trim() : t;
+    if (/[,\s]/.test(body)) {
+      if (!/^\d{1,3}([,\s]\d{3})+(\.\d+)?$/.test(body) || (/,/.test(body) && /\s/.test(body))) return { ok: false, badGroup: true };
+      body = body.replace(/[,\s]/g, "");
+    }
+    if (!/^(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(body)) return { ok: false };
+    return { ok: true, value: parseFloat(sign + body), dotThousands: /^[1-9]\d{0,2}\.\d{3}$/.test(body) };
+  }
+  function siteKey(v) { return String(v || "").trim().replace(/\s+/g, " ").toLowerCase(); }
   function monthName(p) { var m = /^(\d{4})-(\d{2})$/.exec(p); if (!m || +m[2] < 1 || +m[2] > 12) return p; return new Date(+m[1], +m[2] - 1, 1).toLocaleDateString("en-GB", { month: "short", year: "numeric" }); }
   function store(v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(STORE_KEY) || "null"); if (v === null) localStorage.removeItem(STORE_KEY); else localStorage.setItem(STORE_KEY, JSON.stringify(v)); } catch (e) { return null; } }
 
@@ -163,9 +176,13 @@
         var mo = m ? +m[2] : 0;
         if (!m || mo < 1 || mo > 12) issue("error", "E06", row, "period", "Impossible period", "“" + row.period + "” is not a real month. Use YYYY-MM, for example 2026-03.", "Correct the month.");
         else {
+          var dim = new Date(+m[1], mo, 0).getDate(), dd = m[3] ? +m[3] : 0;
+          if (m[3] && (dd < 1 || dd > dim)) { issue("error", "E06", row, "period", "Impossible date", "“" + row.period + "” doesn't exist. " + monthName(m[1] + "-" + String(mo).padStart(2, "0")) + " has " + dim + " days.", "Correct the date on the source document."); }
+          else {
           r.period = m[1] + "-" + String(mo).padStart(2, "0");
           if (m[3]) issue("info", "I03", row, "period", "Day ignored", "Read “" + row.period + "” as the month " + monthName(r.period) + ".");
           if (r.period > nowP) issue("warning", "W05", row, "period", "Period is in the future", monthName(r.period) + " hasn't happened yet.", "Check the date on the source document.");
+          }
         }
       }
 
@@ -179,11 +196,13 @@
 
       var amt = null;
       if (row.amount) {
-        var clean = row.amount.replace(/[,\s]/g, "");
-        amt = /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(clean) ? parseFloat(clean) : NaN;
-        if (isNaN(amt)) issue("error", "E02", row, "amount", "Amount is not a number", "“" + row.amount + "” can't be read as a number.", "Enter digits only, for example 12500 or 12,500.");
+        var ra = readAmount(row.amount);
+        amt = ra.ok ? ra.value : NaN;
+        if (ra.badGroup) issue("error", "E02", row, "amount", "Commas in the wrong place", "“" + row.amount + "” can't be read safely. Commas are only allowed between groups of three digits, like 12,400.", "Check the source document and type the number again, for example 12400 or 12,400.");
+        else if (isNaN(amt)) issue("error", "E02", row, "amount", "Amount is not a number", "“" + row.amount + "” can't be read as a number.", "Enter digits only, for example 12500 or 12,500.");
         else if (amt < 0) issue("error", "E03", row, "amount", "Negative amount", "Row " + row.n + " has " + row.amount + ". Usage can't be below zero.", "If this is a correction or refund, net it into the original month instead.");
         else if (amt === 0) issue("warning", "W01", row, "amount", "Amount is zero", "A zero can be real, or it can mean the data is missing.", "Confirm with the data owner, then mark as reviewed.");
+        if (ra.ok && ra.dotThousands) issue("warning", "W06", row, "amount", "Check the decimal point", "“" + row.amount + "” was read as " + fmtQty(amt) + ". In some countries a dot separates thousands, so it might mean " + fmtQty(amt * 1000) + ".", "If it means " + fmtQty(amt * 1000) + ", edit the row. If " + fmtQty(amt) + " is right, mark this as reviewed.");
       }
 
       if (row.unit) {
@@ -214,7 +233,7 @@
     var seen = {};
     out.forEach(function (r) {
       if (r.status === "excluded" || !r.act || !r.period || !r.row.site) return;
-      var k = r.row.site.toLowerCase() + "|" + r.period + "|" + r.act.id;
+      var k = siteKey(r.row.site) + "|" + r.period + "|" + r.act.id;
       if (seen[k]) issue("error", "E07", r.row, "site", "Duplicate row", "Same site, month and activity as row " + seen[k].row.n + " (" + r.row.site + ", " + monthName(r.period) + ", " + r.act.label + "). Counting both would double the emissions.", "Exclude this row, or fix the month or activity if it's a different entry.", { dupOf: seen[k].row.n });
       else seen[k] = r;
     });
@@ -232,7 +251,7 @@
 
     // outliers within each site + activity
     var groups = {};
-    out.forEach(function (r) { if (r.status === "counted") { var k = r.row.site.toLowerCase() + "|" + r.act.id; (groups[k] = groups[k] || []).push(r); } });
+    out.forEach(function (r) { if (r.status === "counted") { var k = siteKey(r.row.site) + "|" + r.act.id; (groups[k] = groups[k] || []).push(r); } });
     Object.keys(groups).forEach(function (k) {
       var g = groups[k]; if (g.length < 4) return;
       var vals = g.map(function (r) { return r.qty; }).sort(function (a, b) { return a - b; });
@@ -248,14 +267,14 @@
 
     // gaps between months (only for monthly series)
     var series = {};
-    out.forEach(function (r) { if (r.status !== "excluded" && r.act && r.period && r.row.site) { var k = r.row.site + "|" + r.act.id; (series[k] = series[k] || { site: r.row.site, act: r.act, ps: {} }).ps[r.period] = 1; } });
+    out.forEach(function (r) { if (r.status !== "excluded" && r.act && r.period && r.row.site) { var k = siteKey(r.row.site) + "|" + r.act.id; (series[k] = series[k] || { site: r.row.site, act: r.act, ps: {} }).ps[r.period] = 1; } });
     Object.keys(series).forEach(function (k) {
       var s = series[k], ps = Object.keys(s.ps).sort(); if (ps.length < 3) return;
       var a = ps[0].split("-").map(Number), b = ps[ps.length - 1].split("-").map(Number);
       var y = a[0], m = a[1];
       while (y < b[0] || (y === b[0] && m <= b[1])) {
         var p = y + "-" + String(m).padStart(2, "0");
-        if (!s.ps[p]) issue("warning", "W04", null, null, "Missing month", s.site + " has “" + s.act.label + "” data before and after " + monthName(p) + ", but nothing for " + monthName(p) + ".", "Ask the data owner for this month, or note why there's no data.", { key: s.site + "|" + s.act.id + "|" + p, site: s.site, period: p, activity: s.act.id });
+        if (!s.ps[p]) issue("warning", "W04", null, null, "Missing month", s.site + " has “" + s.act.label + "” data before and after " + monthName(p) + ", but nothing for " + monthName(p) + ".", "Ask the data owner for this month, or note why there's no data.", { key: siteKey(s.site) + "|" + s.act.id + "|" + p, site: s.site, period: p, activity: s.act.id });
         m++; if (m > 12) { m = 1; y++; }
       }
     });
@@ -602,8 +621,8 @@
     $("#help-body").innerHTML =
       "<h3>1. Load</h3><p>Use a CSV file with the columns <code>site, period, activity, amount, unit</code>, plus <code>evidence</code> and <code>notes</code> if you have them. Download the template to start. Excel can save any sheet as CSV (File → Save As → CSV).</p>" +
       "<h3>2. Checks</h3><ul>" +
-      "<li><b>Errors</b> stop a row from being counted: missing values, a period that isn’t a real month, an unknown activity, an amount that isn’t a number or is negative, a unit that doesn’t fit the activity, and duplicate rows.</li>" +
-      "<li><b>Warnings</b> don’t stop the calculation but need a look: zero amounts, no evidence reference, values about 3× higher or lower than the usual value for that site, months missing in the middle of a series, and dates in the future.</li>" +
+      "<li><b>Errors</b> stop a row from being counted: missing values, a date that doesn’t exist (like 2026-02-30), an unknown activity, an amount that isn’t a number, is negative or has commas in the wrong place (like 12,40,0), a unit that doesn’t fit the activity, and duplicate rows.</li>" +
+      "<li><b>Warnings</b> don’t stop the calculation but need a look: zero amounts, no evidence reference, values about 3× higher or lower than the usual value for that site, months missing in the middle of a series, dates in the future, and numbers like 12.400 that might use a dot for thousands. Site names are matched without caring about capital letters.</li>" +
       "<li><b>Notes</b> tell you what the checker did for you, like converting MWh to kWh.</li></ul>" +
       "<h3>3. Fix</h3><p>Tap a row to edit it. Every change needs a reason and goes into the change log. You can also exclude a row (for example a duplicate) or mark a warning as reviewed with a note.</p>" +
       "<h3>4. Calculate</h3><p><b>Emissions (kg CO2e) = amount in the factor’s unit × emission factor.</b> Factors come from the UK Government GHG Conversion Factors 2026 and the Philippine DOE National Grid Emission Factor. Each one shows its source and factor ID in the Factors tab.</p>" +
@@ -700,7 +719,7 @@
       if ((b = e.target.closest("[data-override]"))) {
         var a = ACT_BY_ID[b.getAttribute("data-override")];
         openNote("Override factor", a.label + ". Library value: " + a.factor + " kg CO2e per " + a.unit + ".", "e.g. Supplier-specific factor from 2026 fuel mix disclosure", '<label>New factor (kg CO2e per ' + esc(a.unit) + ')<input type="text" inputmode="decimal" id="ovr-val" autocomplete="off"></label>', "Use this factor", function (note) {
-          var v = parseFloat(String($("#ovr-val").value).replace(/,/g, ""));
+          var rv = readAmount($("#ovr-val").value), v = rv.ok ? rv.value : NaN;
           if (!(v >= 0) || !isFinite(v)) return "Enter a number of zero or more.";
           if (!note) return "Please say where this factor comes from.";
           S.overrides[a.id] = { factor: v, note: note, at: nowIso() };
