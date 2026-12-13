@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Carbon Data Checker · Check, calculate and prove your carbon data</title>
+  <meta name="description" content="A free browser tool that checks carbon activity data for errors, converts units, calculates Scope 1, 2 and 3 emissions with official 2026 factors, and keeps an audit trail. Your file never leaves your computer." />
+  <meta name="author" content="CJ Manlapat" />
+  <meta name="theme-color" content="#f7f7f4" />
+  <meta property="og:title" content="Carbon Data Checker" />
+  <meta property="og:description" content="Check, calculate and prove your carbon data. Runs in your browser." />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="assets/css/app.css?v=1" />
+  <script>try{var t=localStorage.getItem("cdc-theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){}</script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="9" fill="currentColor"/><path d="M9 17.5l4.2 4.2L23 11.5" fill="none" stroke="var(--logo-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.5v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-error" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5v5.5M12 16.2v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5.5M12 7.8v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.86v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.8M12 17.2v.01" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M20 20l-4.3-4.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9h14a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 19 17h-2M7 14h10v6H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9.5 3.5h5M10.5 3.5v6L5 19a1.3 1.3 0 0 0 1.1 2h11.8a1.3 1.3 0 0 0 1.1-2l-5.5-9.5v-6M7.5 15h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 7h7M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 15h.01M12 15h.01M15.5 15v2.5M8.5 18h.01M12 18h.01" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8.3-7.5 9.5-4.3-1.2-7.5-5-7.5-9.5V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.8 12l2.3 2.3 4.2-4.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.2A9.8 9.8 0 0 1 12 6c5 0 8.5 4.5 9.5 6a15 15 0 0 1-2.8 3.3M6.5 7.6C4.3 9 2.9 11 2.5 12c1 1.5 4.5 6 9.5 6 1.6 0 3-.4 4.2-1M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="brand" href="./" aria-label="Carbon Data Checker home">
+        <svg class="brand-mark" aria-hidden="true"><use href="#i-logo"/></svg>
+        <span class="brand-name">Carbon Data Checker</span>
+      </a>
+      <nav class="top-actions" aria-label="Tools">
+        <button class="icon-btn" type="button" id="help-btn" aria-label="How it works" title="How it works"><svg class="ic"><use href="#i-help"/></svg><span class="hide-sm">How it works</span></button>
+        <a class="icon-btn" id="gh-link" href="https://github.com/cjmanlapat/carbon-data-checker" target="_blank" rel="noopener" aria-label="View source on GitHub" title="Source on GitHub"><svg class="ic"><use href="#i-github"/></svg></a>
+        <button class="icon-btn" type="button" id="theme-btn" aria-label="Switch colour theme" title="Light / dark"><svg class="ic ic-moon"><use href="#i-moon"/></svg><svg class="ic ic-sun"><use href="#i-sun"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============ START SCREEN ============ -->
+    <section id="start" class="start wrap">
+      <div class="start-copy">
+        <p class="eyebrow"><span class="dot"></span>Free · Runs in your browser · No sign-up</p>
+        <h1>Check your carbon data <em>before</em> you report it.</h1>
+        <p class="lead">Load your activity data. The checker finds missing, wrong and unusual values, converts units, calculates Scope 1, 2 and 3 emissions, and keeps a record of every check and change.</p>
+      </div>
+
+      <div class="drop card" id="drop" tabindex="0" role="button" aria-label="Choose a CSV file to check">
+        <input type="file" id="file-input" accept=".csv,text/csv,.txt" hidden />
+        <div class="drop-icon"><svg class="ic"><use href="#i-upload"/></svg></div>
+        <p class="drop-title">Drop your CSV file here</p>
+        <p class="drop-sub">or <span class="link-like">choose a file</span> from your computer</p>
+        <div class="drop-actions">
+          <button type="button" class="btn btn-primary" id="sample-btn"><svg class="ic"><use href="#i-play"/></svg>Try with sample data</button>
+          <a class="btn btn-ghost" href="data/activity-data-template.csv" download="activity-data-template.csv"><svg class="ic"><use href="#i-download"/></svg>Download template</a>
+        </div>
+        <p class="drop-note"><svg class="ic"><use href="#i-lock"/></svg>Your file never leaves your computer. Nothing is uploaded.</p>
+        <button type="button" class="resume" id="resume-btn" hidden><svg class="ic"><use href="#i-refresh"/></svg><span>Continue where you left off</span></button>
+      </div>
+
+      <ol class="steps">
+        <li class="card"><span class="step-n">1</span><svg class="ic"><use href="#i-flask"/></svg><h3>Check</h3><p>Finds missing values, wrong units, duplicates, impossible dates, gaps between months and numbers that look too high or too low.</p></li>
+        <li class="card"><span class="step-n">2</span><svg class="ic"><use href="#i-calc"/></svg><h3>Calculate</h3><p>Converts units and applies official 2026 UK government factors and Philippine DOE grid factors, each one traceable to its source.</p></li>
+        <li class="card"><span class="step-n">3</span><svg class="ic"><use href="#i-shield"/></svg><h3>Prove</h3><p>Every fix needs a reason. You get an issue log, a change log and a report you can hand to a reviewer or auditor.</p></li>
+      </ol>
+
+      <div class="format card">
+        <div>
+          <h2>What your file needs</h2>
+          <p>One row per site, month and activity. Column names are not case-sensitive.</p>
+        </div>
+        <div class="table-wrap">
+          <table class="mini">
+            <thead><tr><th>site</th><th>period</th><th>activity</th><th>amount</th><th>unit</th><th>evidence</th><th>notes</th></tr></thead>
+            <tbody><tr><td>Main Office</td><td>2026-01</td><td>electricity_ph_luzon_visayas</td><td>12500</td><td>kWh</td><td>BILL-01.pdf</td><td>optional</td></tr></tbody>
+          </table>
+        </div>
+        <p class="muted small">See the <button type="button" class="link-like" data-open-factors>full list of activities and units</button>.</p>
+      </div>
+    </section>
+
+    <!-- ============ WORKSPACE ============ -->
+    <section id="workspace" class="wrap" hidden>
+      <div class="filebar card">
+        <div class="fb-main">
+          <svg class="ic fb-ic"><use href="#i-file"/></svg>
+          <div class="fb-text">
+            <p class="fb-name" id="fb-name"></p>
+            <p class="fb-meta mono" id="fb-meta"></p>
+          </div>
+        </div>
+        <div class="fb-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="load-another"><svg class="ic"><use href="#i-upload"/></svg>Load another file</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="start-over"><svg class="ic"><use href="#i-x"/></svg>Start over</button>
+        </div>
+      </div>
+
+      <div class="status card" id="status"></div>
+
+      <div class="tabs" role="tablist" aria-label="Sections">
+        <button role="tab" class="tab" data-tab="issues" aria-selected="true">Issues <span class="count" id="tc-issues"></span></button>
+        <button role="tab" class="tab" data-tab="data" aria-selected="false">Data <span class="count" id="tc-data"></span></button>
+        <button role="tab" class="tab" data-tab="results" aria-selected="false">Results</button>
+        <button role="tab" class="tab" data-tab="factors" aria-selected="false">Factors</button>
+        <button role="tab" class="tab" data-tab="audit" aria-selected="false">Audit trail <span class="count" id="tc-audit"></span></button>
+        <button role="tab" class="tab" data-tab="export" aria-selected="false">Export</button>
+      </div>
+
+      <div class="panel" id="panel-issues" role="tabpanel"></div>
+      <div class="panel" id="panel-data" role="tabpanel" hidden></div>
+      <div class="panel" id="panel-results" role="tabpanel" hidden></div>
+      <div class="panel" id="panel-factors" role="tabpanel" hidden></div>
+      <div class="panel" id="panel-audit" role="tabpanel" hidden></div>
+      <div class="panel" id="panel-export" role="tabpanel" hidden></div>
+    </section>
+
+    <!-- Factor list for the start screen -->
+    <section id="factors-only" class="wrap" hidden>
+      <div class="back-row"><button type="button" class="btn btn-ghost btn-sm" id="factors-back"><svg class="ic flip"><use href="#i-arrow"/></svg>Back</button></div>
+      <div id="factors-only-body"></div>
+    </section>
+  </main>
+
+  <footer class="foot wrap">
+    <p>Built by <a href="https://cjmanlapat.github.io/" target="_blank" rel="noopener">CJ Manlapat</a> as a personal project. Factors: UK Government GHG Conversion Factors 2026 (DESNZ) and Philippine DOE National Grid Emission Factor. This tool helps with checking and estimating; it is not a certified reporting system.</p>
+  </footer>
+
+  <!-- ============ DIALOGS ============ -->
+  <dialog id="edit-dlg" class="dlg">
+    <form method="dialog" id="edit-form" class="dlg-body" novalidate>
+      <header class="dlg-head"><h2 id="edit-title">Edit row</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></header>
+      <div id="edit-issues"></div>
+      <div class="form-grid">
+        <label>Site<input name="site" autocomplete="off" /></label>
+        <label>Period (YYYY-MM)<input name="period" autocomplete="off" placeholder="2026-01" /></label>
+        <label class="span2">Activity<select name="activity"></select></label>
+        <label>Amount<input name="amount" inputmode="decimal" autocomplete="off" /></label>
+        <label>Unit<select name="unit"></select></label>
+        <label>Evidence reference<input name="evidence" autocomplete="off" placeholder="e.g. BILL-2026-01.pdf" /></label>
+        <label>Notes<input name="notes" autocomplete="off" /></label>
+        <label class="span2 reason">Reason for this change <span class="req">required</span><textarea name="reason" rows="2" placeholder="e.g. Corrected unit after checking the bill"></textarea></label>
+      </div>
+      <p class="form-err" id="edit-err" role="alert"></p>
+      <footer class="dlg-foot">
+        <button type="button" class="btn btn-ghost" id="exclude-btn"><svg class="ic"><use href="#i-eye-off"/></svg><span>Exclude row</span></button>
+        <span class="grow"></span>
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary"><svg class="ic"><use href="#i-check"/></svg>Save change</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="note-dlg" class="dlg dlg-sm">
+    <form method="dialog" id="note-form" class="dlg-body" novalidate>
+      <header class="dlg-head"><h2 id="note-title">Mark as reviewed</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></header>
+      <p class="muted" id="note-sub"></p>
+      <div id="note-extra"></div>
+      <label class="reason">Note <span class="req">required</span><textarea name="note" rows="3" id="note-text"></textarea></label>
+      <p class="form-err" id="note-err" role="alert"></p>
+      <footer class="dlg-foot"><span class="grow"></span><button type="button" class="btn btn-ghost" data-close>Cancel</button><button type="submit" class="btn btn-primary" id="note-ok">Save</button></footer>
+    </form>
+  </dialog>
+
+  <dialog id="help-dlg" class="dlg">
+    <div class="dlg-body">
+      <header class="dlg-head"><h2>How it works</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></header>
+      <div class="prose" id="help-body"></div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div id="print-report" aria-hidden="true"></div>
+
+  <script src="assets/js/factors.js?v=1"></script>
+  <script src="assets/js/app.js?v=1"></script>
+</body>
+</html>
