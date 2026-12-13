@@ -375,3 +375,5 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
   .pr .mono { font-family: var(--mono); font-size: 8.5pt; word-break: break-all; }
   .pr footer { margin-top: 18pt; padding-top: 6pt; border-top: .6pt solid #bbb; font-size: 8pt; color: #666; }
 }
+
+.foot .foot-copy { margin-top: .55rem; }
