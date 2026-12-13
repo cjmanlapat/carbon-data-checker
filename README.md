@@ -16,9 +16,11 @@ Everything runs in the browser. Your file is never uploaded anywhere.
 
 | Type | What it looks for |
 |---|---|
-| Errors (row is not counted until fixed) | Missing values · impossible months like `2026-13` · unknown activities (with a "did you mean" suggestion) · text or negative amounts · units that don't fit the activity (like litres of electricity) · duplicate rows |
-| Warnings (counted, but need a look) | Zero amounts · no evidence reference · values about 3× higher or lower than the usual value for that site · missing months in a series · dates in the future |
+| Errors (row is not counted until fixed) | Missing values · impossible dates like `2026-13` or `2026-02-30` · unknown activities (with a "did you mean" suggestion) · text or negative amounts · commas in the wrong place (like `12,40,0`) · units that don't fit the activity (like litres of electricity) · duplicate rows |
+| Warnings (counted, but need a look) | Zero amounts · no evidence reference · values about 3× higher or lower than the usual value for that site · missing months in a series · dates in the future · numbers like `12.400` that might use a dot for thousands |
 | Notes | What the tool did for you, like converting 18.9 MWh to 18,900 kWh |
+
+Site names are matched without caring about capital letters or extra spaces, so `Laguna Plant` and `laguna plant` count as the same site.
 
 **2. Calculates emissions**
 
