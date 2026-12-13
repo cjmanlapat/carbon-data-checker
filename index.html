@@ -12,7 +12,7 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="assets/css/app.css?v=1" />
+  <link rel="stylesheet" href="assets/css/app.css?v=2" />
   <script>try{var t=localStorage.getItem("cdc-theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){}</script>
 </head>
 <body>
@@ -145,7 +145,9 @@
 
   <footer class="foot wrap">
     <p>Built by <a href="https://cjmanlapat.github.io/" target="_blank" rel="noopener">CJ Manlapat</a> as a personal project. Factors: UK Government GHG Conversion Factors 2026 (DESNZ) and Philippine DOE National Grid Emission Factor. This tool helps with checking and estimating; it is not a certified reporting system.</p>
+    <p class="foot-copy">© <span class="js-year">2026</span> CJ Manlapat. All rights reserved.</p>
   </footer>
+  <script>(function(){var y=new Date().getFullYear();if(y>=2026)document.querySelectorAll(".js-year").forEach(function(e){e.textContent=y;});})();</script>
 
   <!-- ============ DIALOGS ============ -->
   <dialog id="edit-dlg" class="dlg">
